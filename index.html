@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Firebase Test</title>
+</head>
+<body>
+  <h2>Firebase Save + Load Test</h2>
+
+  <input id="noteInput" placeholder="Type a note..." />
+  <button id="saveBtn">Save Note</button>
+
+  <h3>Saved Notes:</h3>
+  <ul id="notesList"></ul>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { 
+      getFirestore, collection, addDoc, onSnapshot 
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // YOUR FIREBASE CONFIG (already inserted)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBgjneihg6Gyolp2CLCIs9i8VekaBRhymw",
+      authDomain: "hla-fitness.firebaseapp.com",
+      projectId: "hla-fitness",
+      storageBucket: "hla-fitness.firebasestorage.app",
+      messagingSenderId: "251255628898",
+      appId: "1:251255628898:web:cd6dccfc72e5b66a289d3b",
+      measurementId: "G-VG52HNCG74"
+    };
+
+    // Init
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const input = document.getElementById("noteInput");
+    const saveBtn = document.getElementById("saveBtn");
+    const notesList = document.getElementById("notesList");
+
+    // SAVE
+    saveBtn.onclick = async () => {
+      const text = input.value.trim();
+      if (!text) return alert("Type something first!");
+
+      await addDoc(collection(db, "notes"), {
+        text: text,
+        createdAt: Date.now()
+      });
+
+      input.value = "";
+    };
+
+    // LOAD (real-time)
+    onSnapshot(collection(db, "notes"), (snapshot) => {
+      notesList.innerHTML = "";
+      snapshot.forEach((doc) => {
+        const li = document.createElement("li");
+        li.textContent = doc.data().text;
+        notesList.appendChild(li);
+      });
+    });
+  </script>
+</body>
+</html>
